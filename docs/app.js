@@ -366,9 +366,9 @@
     const unmapped = lay ? lay.features.filter((f) => !f.geometry).length : 0;
     panel.innerHTML = `
       <h2>Add a small joy</h2>
-      <div class="target"><span class="swatch" style="background:${colorFor(active)}"></span>
+      ${layers.length > 1 ? `<div class="target"><span class="swatch" style="background:${colorFor(active)}"></span>
         <div>New joys go to <strong>${esc(active || 'no layer')}</strong><br>
-        <span class="hint">Change this with the Layer menu above.</span></div></div>
+        <span class="hint">Change this with the Layer menu above.</span></div></div>` : ''}
       <ol>
         <li>Pick a drawing tool on the left side of the map:
           <strong>marker</strong> (point), <strong>line</strong> or <strong>polygon</strong>.</li>
@@ -693,6 +693,11 @@
     const sel = $('#layerSelect');
     sel.innerHTML = layers.map((l) => `<option${l.name === active ? ' selected' : ''}>${esc(l.name)}</option>`).join('');
     sel.disabled = layers.length === 0;
+    // With a single layer there is nothing to choose or compare, so hide those controls.
+    const single = layers.length <= 1;
+    sel.closest('label').hidden = single;
+    $('#showAll').closest('label').hidden = single;
+    if (single && showAll) { showAll = false; $('#showAll').checked = false; }
   }
 
   let loading = false;

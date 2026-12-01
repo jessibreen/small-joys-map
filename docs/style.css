@@ -144,3 +144,4 @@ dialog input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); bor
 }
 
 .notice { background: #fdecea; border: 1px solid #f5c2bd; color: #8a1c12; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; font-size: .88rem; }
+.controls label[hidden] { display: none; }
