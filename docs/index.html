@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapping Small Joys</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="appTitle">Mapping Small Joys</h1>
+    <div class="controls">
+      <label>Layer
+        <select id="layerSelect" aria-label="Layer you are drawing on"></select>
+      </label>
+      <label class="check"><input type="checkbox" id="showAll"> Show all layers</label>
+      <label>Basemap
+        <select id="basemapSelect"></select>
+      </label>
+      <button type="button" id="refreshBtn" title="Check the sheet for new edits now">Refresh</button>
+      <button type="button" id="exportBtn" title="Download the layers shown as GeoJSON for QGIS or ArcGIS">Download GeoJSON</button>
+    </div>
+    <span id="status" role="status" aria-live="polite"></span>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="workspace">
+    <div id="map" aria-label="Map"></div>
+    <aside id="panel" class="panel"></aside>
+  </main>
+
+  <section class="table-wrap" id="tableWrap">
+    <div class="table-head">
+      <h2 id="tableTitle">Attribute table</h2>
+      <button type="button" id="toggleTable" aria-expanded="true">Hide table</button>
+    </div>
+    <div class="table-scroll" id="tableScroll">
+      <table id="attrTable"></table>
+    </div>
+  </section>
+
+  <dialog id="codeDialog">
+    <form method="dialog" id="codeForm">
+      <h2>Class code</h2>
+      <p>Enter the class code your instructor gave you.</p>
+      <input id="codeInput" autocomplete="off" required>
+      <div class="actions"><button type="submit" class="primary">Open map</button></div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
