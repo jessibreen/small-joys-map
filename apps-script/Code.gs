@@ -30,6 +30,11 @@ const CLASS_CODE = '';
 // code between /d/ and /edit in the sheet's address.
 const SHEET_ID = '';
 
+// Optional: only accept shapes inside this box, as [[south, west], [north, east]] in
+// latitude/longitude. Use the same box as editBounds in the map's config.js.
+// Leave as null to accept shapes anywhere.
+const EDIT_BOUNDS = [[38.9310, -77.0965], [38.9490, -77.0780]];
+
 const SYSTEM_FIELDS = ['fid', 'geom_type', 'geometry'];
 
 /* ---------------- web endpoints ---------------- */
@@ -80,6 +85,9 @@ function doPost(e) {
       values = sheet.getDataRange().getValues();
     }
     const headers = values[0].map(function (h) { return String(h).trim(); });
+    if (body.geometry && !insideBounds_(body.geometry)) {
+      return json_({ ok: false, error: 'That shape goes outside the mapping area. Every part of it needs to be inside the box.' });
+    }
     switch (body.action) {
       case 'add':
         return json_({ ok: true, feature: addFeature_(sheet, headers, values, body) });
@@ -342,4 +350,16 @@ function book_() {
 
 function text_(s) {
   return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
+}
+
+function insideBounds_(geom) {
+  if (!EDIT_BOUNDS) return true;
+  const s = EDIT_BOUNDS[0][0], w = EDIT_BOUNDS[0][1], n = EDIT_BOUNDS[1][0], e = EDIT_BOUNDS[1][1];
+  let ok = true;
+  (function walk(c) {
+    if (typeof c[0] === 'number') {
+      if (!(c[1] >= s && c[1] <= n && c[0] >= w && c[0] <= e)) ok = false;
+    } else c.forEach(walk);
+  })(geom.coordinates || []);
+  return ok;
 }

@@ -11,6 +11,13 @@ window.SMALL_JOYS_CONFIG = {
   center: [38.9369, -77.0888],
   zoom: 17,
 
+  // Optional: the area students can map in, as [[south, west], [north, east]] in
+  // latitude/longitude. Shapes outside it are rejected, the area outside is shaded,
+  // and the map can't be panned far away. Leave as null to allow anywhere.
+  // Example (around American University): [[38.9310, -77.0965], [38.9490, -77.0780]]
+  // To enforce it on the sheet too, set EDIT_BOUNDS in the Apps Script to the same box.
+  editBounds: [[38.9310, -77.0965], [38.9490, -77.0780]],
+
   // The basemap the map opens with. Students can switch it in the top bar.
   // Choices: 'streets' (OpenStreetMap), 'light' (light gray), 'imagery' (aerial photo),
   //          'topo' (Esri topographic), 'none' (blank background)

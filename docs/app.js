@@ -191,6 +191,29 @@
 
   L.control.scale({ imperial: true, metric: true }).addTo(map);
 
+  /* ---- editing area: shapes must fall inside it ---- */
+
+  const EDIT_AREA = CFG.editBounds ? L.latLngBounds(CFG.editBounds) : null;
+  if (EDIT_AREA) {
+    // Shade everything outside the area and outline its edge. Clicks pass through.
+    const world = [[-90, -360], [90, -360], [90, 360], [-90, 360]];
+    const b = EDIT_AREA;
+    const hole = [b.getSouthWest(), b.getNorthWest(), b.getNorthEast(), b.getSouthEast()];
+    L.polygon([world, hole], { stroke: false, fillColor: '#3b3a36', fillOpacity: 0.18, interactive: false }).addTo(map);
+    L.rectangle(b, { fill: false, color: '#3b3a36', weight: 2, dashArray: '6 6', interactive: false }).addTo(map);
+    map.setMaxBounds(b.pad(0.6));
+    map.setMinZoom(Math.max(map.getMinZoom() || 0, map.getBoundsZoom(b.pad(0.6)) - 1));
+  }
+
+  function insideEditArea(geom) {
+    if (!EDIT_AREA || !geom) return true;
+    const pts = [];
+    (function walk(c) { if (typeof c[0] === 'number') pts.push(c); else c.forEach(walk); })(geom.coordinates);
+    return pts.every((c) => EDIT_AREA.contains([c[1], c[0]]));
+  }
+
+  const OUTSIDE_MSG = 'That shape goes outside the mapping area (the dashed box). Every part of it needs to be inside the box.';
+
   addScanOverlay(CFG.overlay);
 
   const shapes = L.featureGroup().addTo(map);
@@ -325,6 +348,19 @@
 
   const panel = $('#panel');
 
+  let noticeMsg = null;
+  let noticeAt = 0;
+  function showNotice(msg, keep) {
+    if (!keep) { noticeMsg = msg; noticeAt = Date.now(); }
+    panel.querySelectorAll('.notice').forEach((n) => n.remove());
+    const div = document.createElement('div');
+    div.className = 'notice';
+    div.setAttribute('role', 'alert');
+    div.textContent = msg;
+    panel.prepend(div);
+    if (!keep) setStatus(msg, true);
+  }
+
   function showHelp() {
     const lay = getLayer(active);
     const unmapped = lay ? lay.features.filter((f) => !f.geometry).length : 0;
@@ -341,6 +377,8 @@
       </ol>
       ${unmapped ? `<p class="hint" style="margin-top:14px">${unmapped} row${unmapped > 1 ? 's' : ''} on this layer ${unmapped > 1 ? 'have' : 'has'} no shape yet. Use <strong>Add shape</strong> in the attribute table to draw one.</p>` : ''}
       <p class="hint" style="margin-top:14px">Click any shape to see its attributes, edit it or delete it. The map checks for classmates' edits every ${CFG.pollSeconds} seconds.</p>`;
+    // Keep a recent warning visible when the panel is redrawn by a background check.
+    if (noticeMsg && Date.now() - noticeAt < 20000) showNotice(noticeMsg, true);
   }
 
   function inputFor(field, value, id) {
@@ -462,6 +500,14 @@
     const drawn = e.layer;
     const geometry = roundGeom(drawn.toGeoJSON().geometry);
 
+    if (!insideEditArea(geometry)) {
+      map.removeLayer(drawn);
+      if (!(pending && pending.mode === 'place')) cancelPending();
+      showNotice(OUTSIDE_MSG);
+      return;
+    }
+    noticeMsg = null;
+
     if (pending && pending.mode === 'place') {
       const { layerName, fid } = pending;
       pending.drawn = drawn;
@@ -520,6 +566,7 @@
     $('#cancelBtn').onclick = () => cancelPending();
     $('#saveShape').onclick = () => {
       const geometry = roundGeom(shape.toGeoJSON().geometry);
+      if (!insideEditArea(geometry)) { showNotice(OUTSIDE_MSG); return; }
       runSave(() => commit('update', { layer: layerName, fid, geometry }));
     };
   }
