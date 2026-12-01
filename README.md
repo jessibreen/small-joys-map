@@ -22,3 +22,7 @@ This repository is one class's copy of the map. If you want to run Small Joys wi
 - **Class code:** lives only in the Apps Script project, never in this repository.
 
 Created by Jessica Breen, Geospatial Research Lab, American University.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). The Small Joys teaching materials in the guide repository have their own license (CC BY-NC-SA 4.0).
